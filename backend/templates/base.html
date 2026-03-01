@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Email Phishing SOC</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #f1f5f9;
+        }
+
+        .sidebar {
+            position: fixed;
+            width: 230px;
+            height: 100vh;
+            background: #0b1220;
+            padding: 30px 20px;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.4);
+        }
+
+        .sidebar h2 {
+            margin-bottom: 40px;
+            font-size: 18px;
+            letter-spacing: 1px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #94a3b8;
+            text-decoration: none;
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover {
+            background: #1e293b;
+            color: #fff;
+        }
+
+        .content {
+            margin-left: 260px;
+            padding: 40px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(12px);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            background: rgba(255,255,255,0.08);
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        tr:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .HIGH { background: #dc2626; }
+        .MEDIUM { background: #f59e0b; }
+        .LOW { background: #16a34a; }
+
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>AI Phishing SOC</h2>
+    <a href="/">Dashboard</a>
+    <a href="/scan-gmail">Scan Gmail</a>
+    <a href="/logs">Threat Logs</a>
+    <a href="/logout">Logout</a>
+</div>
+
+<div class="content">
+    {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>

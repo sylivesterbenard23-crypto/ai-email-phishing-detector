@@ -1,0 +1,23 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pkl
+*.db
+
+# Node
+backend/node_modules/
+frontend/node_modules/
+node_modules/
+
+# Secrets
+.env
+credentials.json
+backend/credentials.json
+backend/token.json
+
+# Reports
+*.pdf
+
+# OS
+.DS_Store

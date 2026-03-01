@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login</title>
+<style>
+body {background:#0b1624; display:flex; justify-content:center; align-items:center; height:100vh; color:white; font-family:Arial;}
+.card {background:#111f33; padding:40px; border-radius:10px; width:350px; box-shadow:0 0 20px #1e3a8a;}
+input {width:100%; padding:10px; margin-top:10px; border:none; border-radius:5px;}
+button {margin-top:15px; width:100%; padding:10px; border:none; background:#1e3a8a; color:white; font-weight:bold;}
+.error {color:#ff4d4d; margin-top:10px;}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>🔐 Admin Login</h2>
+<form method="POST">
+<input name="username" placeholder="Username">
+<input name="password" type="password" placeholder="Password">
+<button>Login</button>
+</form>
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+</div>
+</body>
+</html>

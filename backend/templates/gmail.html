@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Email Phishing Detector</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background-color: #0b1624;
+            color: white;
+        }
+
+        .header {
+            background: #0f1f35;
+            padding: 20px 40px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .container {
+            padding: 40px;
+        }
+
+        .summary {
+            background: #111f33;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .threat-banner {
+            padding: 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .high-banner { background:#7f1d1d; color:#ff4d4d; }
+        .medium-banner { background:#78350f; color:#f59e0b; }
+        .low-banner { background:#064e3b; color:#00ff99; }
+
+        .card {
+            background: #111f33;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .high { background:#dc2626; }
+        .medium { background:#f59e0b; }
+        .low { background:#16a34a; }
+
+        .progress {
+            background:#1f2937;
+            height:10px;
+            border-radius:6px;
+            margin-top:8px;
+            overflow:hidden;
+        }
+
+        .bar {
+            height:100%;
+            border-radius:6px;
+            width:0;
+            transition: width 1.2s ease-in-out;
+        }
+
+        .phish { background:#dc2626; }
+        .legit { background:#16a34a; }
+
+        .footer {
+            text-align:center;
+            margin-top:40px;
+            color:#6b7280;
+        }
+
+        .btn {
+            display:inline-block;
+            margin-top:20px;
+            padding:8px 15px;
+            background:#1e3a8a;
+            color:white;
+            text-decoration:none;
+            border-radius:4px;
+            cursor:pointer;
+        }
+
+        .keyword {
+            background: #7f1d1d;
+            padding: 2px 5px;
+            border-radius: 3px;
+            color: #ffcccc;
+        }
+
+        /* Popup */
+        .popup {
+            display:none;
+            position:fixed;
+            top:0;
+            left:0;
+            width:100%;
+            height:100%;
+            background:rgba(0,0,0,0.8);
+        }
+
+        .popup-content {
+            background:#111f33;
+            padding:30px;
+            width:60%;
+            margin:8% auto;
+            border-radius:8px;
+            max-height:60%;
+            overflow:auto;
+        }
+
+        .close-btn {
+            float:right;
+            cursor:pointer;
+            color:#ff4d4d;
+            font-weight:bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    🛡 AI Email Phishing SOC Dashboard
+</div>
+
+<div class="container">
+
+<div class="summary">
+    <h2>Threat Summary</h2>
+    <p>Total Emails: {{ total }}</p>
+    <p style="color:#dc2626;">Phishing: {{ phishing_count }}</p>
+    <p style="color:#16a34a;">Legitimate: {{ legit_count }}</p>
+    <p>Average Confidence: {{ avg_confidence }}%</p>
+</div>
+
+{% set overall = "LOW" %}
+{% if phishing_count >= 3 %}
+    {% set overall = "HIGH" %}
+{% elif phishing_count >= 1 %}
+    {% set overall = "MEDIUM" %}
+{% endif %}
+
+<div class="threat-banner 
+    {% if overall == 'HIGH' %}high-banner
+    {% elif overall == 'MEDIUM' %}medium-banner
+    {% else %}low-banner{% endif %}">
+    Overall Threat Level: {{ overall }}
+</div>
+
+{% for email in results %}
+
+{% set risk = "LOW" %}
+{% if email.confidence >= 75 %}
+    {% set risk = "HIGH" %}
+{% elif email.confidence >= 50 %}
+    {% set risk = "MEDIUM" %}
+{% endif %}
+
+<div class="card">
+    <strong>{{ email.subject }}</strong><br>
+    <small>{{ email.sender }}</small><br><br>
+
+    Result:
+    {% if email.prediction == "PHISHING" %}
+        <span style="color:#ff4d4d;">PHISHING</span>
+    {% else %}
+        <span style="color:#00ff99;">LEGIT</span>
+    {% endif %}
+    ({{ email.confidence }}%)
+
+    {% if risk == "HIGH" %}
+        <span class="badge high">HIGH</span>
+    {% elif risk == "MEDIUM" %}
+        <span class="badge medium">MEDIUM</span>
+    {% else %}
+        <span class="badge low">LOW</span>
+    {% endif %}
+
+    <div class="progress">
+        <div class="bar {% if email.prediction == 'PHISHING' %}phish{% else %}legit{% endif %}" 
+             data-width="{{ email.confidence }}"></div>
+    </div>
+
+    <div style="margin-top:8px;">
+        <span class="btn" onclick="openPopup(`{{ email.text|replace('`','') }}`)">Preview Email</span>
+    </div>
+
+    <div style="margin-top:5px; font-size:12px; color:#9ca3af;">
+        Scanned at: {{ email.timestamp }}
+    </div>
+</div>
+
+{% endfor %}
+
+<a href="/export-pdf" class="btn">⬇ Export PDF</a>
+
+<div class="footer">
+    Generated by Benard M.
+</div>
+
+</div>
+
+<!-- Popup -->
+<div id="popup" class="popup">
+    <div class="popup-content">
+        <span class="close-btn" onclick="closePopup()">X</span>
+        <div id="popupText"></div>
+    </div>
+</div>
+
+<script>
+/* Animate Bars */
+window.onload = function() {
+    document.querySelectorAll(".bar").forEach(bar => {
+        bar.style.width = bar.getAttribute("data-width") + "%";
+    });
+};
+
+/* Popup */
+function openPopup(text) {
+    const keywords = ["verify", "urgent", "click", "password", "account", "bank"];
+    let highlighted = text;
+
+    keywords.forEach(word => {
+        let regex = new RegExp(word, "gi");
+        highlighted = highlighted.replace(regex, `<span class="keyword">${word}</span>`);
+    });
+
+    document.getElementById("popupText").innerHTML = highlighted;
+    document.getElementById("popup").style.display = "block";
+}
+
+function closePopup() {
+    document.getElementById("popup").style.display = "none";
+}
+</script>
+
+</body>
+</html>

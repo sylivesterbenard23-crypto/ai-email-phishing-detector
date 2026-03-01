@@ -1,0 +1,11 @@
+text,label
+"Your account has been suspended. Click here to verify immediately.",phishing
+"Urgent! Update your password to avoid account termination.",phishing
+"Congratulations! You have won $10,000. Claim now.",phishing
+"Verify your bank account information to avoid suspension.",phishing
+"Security alert: unusual login detected. Confirm now.",phishing
+"Meeting scheduled for tomorrow at 10am.",legit
+"Please find the attached invoice for last month.",legit
+"Can we reschedule our meeting to next week?",legit
+"Your order has been shipped and will arrive soon.",legit
+"Reminder: project deadline is Friday.",legit
